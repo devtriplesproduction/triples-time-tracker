@@ -38,7 +38,7 @@ jobs:
         run: npm ci
 
       - name: Build installer (${{ matrix.platform }})
-        run: npm run ${{ matrix.build_script }}
+        run: npm run ${{ matrix.build_script }} -- --publish never
         env:
           # Optional Apple signing/notarization secrets (uncomment/set in repo Secrets if available)
           CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
