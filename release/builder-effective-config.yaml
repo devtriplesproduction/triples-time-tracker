@@ -1,0 +1,51 @@
+directories:
+  output: release
+  buildResources: build
+appId: com.triples.timetracker
+productName: TripleS Time Tracker
+forceCodeSigning: false
+files:
+  - filter:
+      - dist/**/*
+      - dist-electron/**/*
+      - public/**/*
+      - build/icon.ico
+      - scripts/**/*
+extraResources:
+  - from: scripts
+    to: scripts
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+mac:
+  icon: public/logo.png
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSScreenCaptureUsageDescription: TripleS Time Tracker needs Screen Recording permission to capture periodic verification screenshots while clocked in.
+    NSAppleEventsUsageDescription: TripleS Time Tracker needs permission to read the active application name and window title for productivity tracking.
+  target:
+    - target: dmg
+      arch:
+        - universal
+    - target: zip
+      arch:
+        - universal
+  artifactName: TripleS-Time-Tracker-${version}-${arch}.${ext}
+dmg:
+  title: TripleS Time Tracker ${version}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: TripleS Time Tracker
+  uninstallDisplayName: TripleS Time Tracker
+  artifactName: TripleS-Time-Tracker-Setup-${version}.${ext}
+  include: build/installer.nsh
+electronVersion: 34.5.8
