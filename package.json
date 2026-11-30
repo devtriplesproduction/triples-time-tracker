@@ -43,7 +43,7 @@
       ]
     },
     "mac": {
-      "icon": "public/logo.png",
+      "icon": "build/icon-mac.png",
       "category": "public.app-category.productivity",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
