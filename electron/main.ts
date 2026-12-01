@@ -1,11 +1,12 @@
 import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, Notification, shell, powerMonitor, powerSaveBlocker, systemPreferences, dialog } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import path from 'path'
 import fs from 'fs'
 import { storage } from './storage'
 import { activityTracker } from './activity-tracker'
 import { supabaseService } from './supabase-service'
 import { screenshotService } from './screenshot-service'
-import type { AppSettings, ResetTimeParams, TimeResetAuditRecord } from '../src/types'
+import type { AppSettings, AppUpdateStatus, ResetTimeParams, TimeResetAuditRecord } from '../src/types'
 import { calculateSessionWorkedSeconds } from '../src/utils/timeCalculator'
 
 // Prevent unhandled promise rejections and uncaught exceptions from terminating the application
@@ -410,6 +411,8 @@ app.whenReady().then(async () => {
       console.warn('[Main] Periodic ERP sync non-fatal error:', err)
     })
   }, 60000)
+
+  setupAutoUpdater()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -848,5 +851,113 @@ ipcMain.handle('screenshots:capture-now', async (_event, employeeId?: string) =>
   }
   return { success: false, error: 'Failed to capture screen' }
 })
+
+// Auto-updater setup & IPC handlers
+let latestUpdateVersion: string | undefined
+
+function emitUpdateStatus(payload: AppUpdateStatus) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('updater:status', payload)
+  }
+}
+
+function setupAutoUpdater() {
+  autoUpdater.autoDownload = false
+  autoUpdater.autoInstallOnAppQuit = true
+
+  autoUpdater.on('checking-for-update', () => {
+    emitUpdateStatus({ status: 'checking' })
+  })
+
+  autoUpdater.on('update-available', (info) => {
+    latestUpdateVersion = info.version
+    emitUpdateStatus({
+      status: 'available',
+      version: info.version,
+      canAutoInstall: process.platform !== 'darwin'
+    })
+  })
+
+  autoUpdater.on('update-not-available', () => {
+    emitUpdateStatus({ status: 'not-available' })
+  })
+
+  autoUpdater.on('download-progress', (progressObj) => {
+    emitUpdateStatus({
+      status: 'downloading',
+      version: latestUpdateVersion,
+      progress: Math.round(progressObj.percent),
+      canAutoInstall: process.platform !== 'darwin'
+    })
+  })
+
+  autoUpdater.on('update-downloaded', (info) => {
+    latestUpdateVersion = info.version
+    emitUpdateStatus({
+      status: 'downloaded',
+      version: info.version,
+      progress: 100,
+      canAutoInstall: process.platform !== 'darwin'
+    })
+  })
+
+  autoUpdater.on('error', (err) => {
+    console.warn('[AutoUpdater] Error:', err?.message || err)
+    emitUpdateStatus({
+      status: 'error',
+      error: err?.message || 'Failed to check for updates'
+    })
+  })
+
+  if (app.isPackaged) {
+    setTimeout(() => {
+      autoUpdater.checkForUpdates().catch((err) => {
+        console.warn('[AutoUpdater] Initial check failed:', err?.message || err)
+      })
+    }, 5000)
+
+    setInterval(() => {
+      autoUpdater.checkForUpdates().catch((err) => {
+        console.warn('[AutoUpdater] Periodic check failed:', err?.message || err)
+      })
+    }, 4 * 60 * 60 * 1000)
+  }
+}
+
+ipcMain.handle('app:get-version', () => app.getVersion())
+
+ipcMain.handle('updater:check', async () => {
+  if (!app.isPackaged) {
+    return { success: false, error: 'Update checks only run in packaged builds.' }
+  }
+  try {
+    await autoUpdater.checkForUpdates()
+    return { success: true }
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to check for updates' }
+  }
+})
+
+ipcMain.handle('updater:download', async () => {
+  if (process.platform === 'darwin') {
+    const dmgUrl = latestUpdateVersion
+      ? `https://github.com/devtriplesproduction/triples-time-tracker/releases/latest/download/TripleS-Time-Tracker-${latestUpdateVersion}-universal.dmg`
+      : 'https://github.com/devtriplesproduction/triples-time-tracker/releases/latest'
+    await shell.openExternal(dmgUrl)
+    return { success: true }
+  }
+  try {
+    await autoUpdater.downloadUpdate()
+    return { success: true }
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to download update' }
+  }
+})
+
+ipcMain.on('updater:quit-and-install', () => {
+  isQuitting = true
+  autoUpdater.quitAndInstall(false, true)
+})
+
 
 

@@ -13,6 +13,7 @@ import { ClockInScreen } from './components/ClockInScreen'
 import { HelpModal } from './components/HelpModal'
 import { AdminScreenshotsModal } from './components/AdminScreenshotsModal'
 import { WebLandingScreen } from './components/WebLandingScreen'
+import { UpdateBanner } from './components/UpdateBanner'
 import { Monitor } from 'lucide-react'
 import { getKolkataDateString, getDateString } from './utils/timeCalculator'
 import type {
@@ -21,6 +22,7 @@ import type {
   TrackingSession,
   UserProfile,
   AppSettings,
+  AppUpdateStatus,
   BreakRecord
 } from './types'
 
@@ -98,6 +100,18 @@ export const App: React.FC = () => {
   const [authError, setAuthError] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [syncError, setSyncError] = useState<string | null>(null)
+  const [updateStatus, setUpdateStatus] = useState<AppUpdateStatus>({ status: 'idle' })
+
+  useEffect(() => {
+    if (!window.electronAPI?.onUpdateStatus) return
+    const unsubscribe = window.electronAPI.onUpdateStatus((nextStatus) => {
+      setUpdateStatus(nextStatus)
+      if (nextStatus.status === 'downloaded' && nextStatus.canAutoInstall !== false) {
+        window.electronAPI?.quitAndInstallUpdate?.()
+      }
+    })
+    return unsubscribe
+  }, [])
   const [isRetryingSync, setIsRetryingSync] = useState<boolean>(false)
   const [isClockingIn, setIsClockingIn] = useState<boolean>(false)
   const isDesktop = typeof window !== 'undefined' && Boolean(window.electronAPI)
@@ -684,6 +698,13 @@ export const App: React.FC = () => {
 
       {/* 1. Title Bar (TripleS Time Tracker + Window Controls) */}
       <TitleBar status={status} theme={theme} onToggleTheme={handleToggleTheme} />
+
+      <UpdateBanner
+        updateStatus={updateStatus}
+        onDownload={() => window.electronAPI?.downloadUpdate?.()}
+        onRestartAndInstall={() => window.electronAPI?.quitAndInstallUpdate?.()}
+        onDismiss={() => setUpdateStatus({ status: 'idle' })}
+      />
 
       {/* 2. Top Application Header (TRIPLES PRODUCTION + User Avatar) */}
       <AppHeader

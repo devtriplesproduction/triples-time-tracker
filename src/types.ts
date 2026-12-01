@@ -146,6 +146,14 @@ export interface AppSettings {
   launchOnStartup?: boolean
 }
 
+export interface AppUpdateStatus {
+  status: 'idle' | 'checking' | 'available' | 'downloading' | 'downloaded' | 'not-available' | 'error'
+  version?: string
+  progress?: number
+  error?: string
+  canAutoInstall?: boolean
+}
+
 export interface ElectronAPI {
   minimizeWindow: () => void
   maximizeWindow: () => void
@@ -180,6 +188,13 @@ export interface ElectronAPI {
   deleteScreenshot?: (id: string, storagePath?: string) => Promise<{ success: boolean; error?: string }>
   captureScreenshotNow?: (employeeId?: string) => Promise<{ success: boolean; screenshot?: ScreenshotRecord; error?: string }>
   onScreenshotCaptured?: (callback: (newScreenshot: ScreenshotRecord) => void) => () => void
+
+  // Auto-updater methods
+  checkForUpdates?: () => Promise<{ success: boolean; error?: string }>
+  downloadUpdate?: () => Promise<{ success: boolean; error?: string }>
+  quitAndInstallUpdate?: () => void
+  getAppVersion?: () => Promise<string>
+  onUpdateStatus?: (callback: (status: AppUpdateStatus) => void) => () => void
 }
 
 declare global {

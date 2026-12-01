@@ -21,6 +21,11 @@
     "directories": {
       "output": "release"
     },
+    "publish": {
+      "provider": "github",
+      "owner": "devtriplesproduction",
+      "repo": "triples-time-tracker"
+    },
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
@@ -86,6 +91,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^0.475.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

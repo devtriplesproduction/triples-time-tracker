@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { ElectronAPI, TrackingState, AppSettings, ScreenshotRecord, ResetTimeParams } from '../src/types'
+import type { ElectronAPI, TrackingState, AppSettings, AppUpdateStatus, ScreenshotRecord, ResetTimeParams } from '../src/types'
 
 const api: ElectronAPI = {
   minimizeWindow: () => ipcRenderer.send('window:minimize'),
@@ -51,6 +51,18 @@ const api: ElectronAPI = {
     ipcRenderer.on('tracking:state-update', handler)
     return () => {
       ipcRenderer.removeListener('tracking:state-update', handler)
+    }
+  },
+
+  checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  downloadUpdate: () => ipcRenderer.invoke('updater:download'),
+  quitAndInstallUpdate: () => ipcRenderer.send('updater:quit-and-install'),
+  getAppVersion: () => ipcRenderer.invoke('app:get-version'),
+  onUpdateStatus: (callback: (status: AppUpdateStatus) => void) => {
+    const handler = (_event: any, updateStatus: AppUpdateStatus) => callback(updateStatus)
+    ipcRenderer.on('updater:status', handler)
+    return () => {
+      ipcRenderer.removeListener('updater:status', handler)
     }
   }
 }
