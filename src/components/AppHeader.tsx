@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Bug, LogOut, Settings as SettingsIcon, Camera } from 'lucide-react'
+import { LogOut, Camera } from 'lucide-react'
 import type { UserProfile } from '../types'
 import logoImg from '../assets/logo.png'
 
 interface AppHeaderProps {
   user: UserProfile | null
   hasActiveSession?: boolean
-  onOpenBugReport: () => void
-  onOpenSettings: () => void
+  onOpenBugReport?: () => void
+  onOpenSettings?: () => void
   onSignOut: () => void
   onOpenLogin: () => void
   onOpenScreenshots?: () => void
@@ -16,8 +16,6 @@ interface AppHeaderProps {
 export const AppHeader: React.FC<AppHeaderProps> = React.memo(({
   user,
   hasActiveSession,
-  onOpenBugReport,
-  onOpenSettings,
   onSignOut,
   onOpenLogin,
   onOpenScreenshots
@@ -112,48 +110,23 @@ export const AppHeader: React.FC<AppHeaderProps> = React.memo(({
                 </div>
               )}
 
-              {/* Send bug report */}
-              <button
-                onClick={() => {
-                  setIsAvatarMenuOpen(false)
-                  onOpenBugReport()
-                }}
-                className="w-full px-3.5 py-2 text-left text-xs hover-surface flex items-center gap-2 transition-colors"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                <Bug size={14} />
-                <span>Send bug report</span>
-              </button>
-
               {/* Screenshots Inspection (Admin / HR) */}
               {user && (user.role === 'Admin' || (user.role as any) === 'Super Admin' || user.role === 'HR') && onOpenScreenshots && (
-                <button
-                  onClick={() => {
-                    setIsAvatarMenuOpen(false)
-                    onOpenScreenshots()
-                  }}
-                  className="w-full px-3.5 py-2 text-left text-xs hover-surface flex items-center gap-2 transition-colors font-medium"
-                  style={{ color: 'var(--text-accent-sky)' }}
-                >
-                  <Camera size={14} />
-                  <span>Screenshots Inspection</span>
-                </button>
+                <>
+                  <button
+                    onClick={() => {
+                      setIsAvatarMenuOpen(false)
+                      onOpenScreenshots()
+                    }}
+                    className="w-full px-3.5 py-2 text-left text-xs hover-surface flex items-center gap-2 transition-colors font-medium"
+                    style={{ color: 'var(--text-accent-sky)' }}
+                  >
+                    <Camera size={14} />
+                    <span>Screenshots Inspection</span>
+                  </button>
+                  <div className="my-1 border-t" style={{ borderColor: 'var(--border-color)' }} />
+                </>
               )}
-
-              {/* Tracker Settings */}
-              <button
-                onClick={() => {
-                  setIsAvatarMenuOpen(false)
-                  onOpenSettings()
-                }}
-                className="w-full px-3.5 py-2 text-left text-xs hover-surface flex items-center gap-2 transition-colors"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                <SettingsIcon size={14} />
-                <span>Settings</span>
-              </button>
-
-              <div className="my-1 border-t" style={{ borderColor: 'var(--border-color)' }} />
 
               {/* Sign Out */}
               <button

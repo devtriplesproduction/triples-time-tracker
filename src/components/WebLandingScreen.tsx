@@ -97,11 +97,11 @@ export const WebLandingScreen: React.FC<WebLandingScreenProps> = ({
                 TripleS Time Tracker
               </span>
               <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                v1.0.1
+                v1.0.2
               </span>
             </div>
             <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-              Windows Desktop Edition for TripleS ERP
+              Windows &amp; macOS Desktop Edition for TripleS ERP
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ export const WebLandingScreen: React.FC<WebLandingScreenProps> = ({
             </h2>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               You are accessing TripleS Time Tracker in a <strong>web browser</strong>. Because web browsers are sandboxed for security, they cannot detect foreground application switches, monitor system idle intervals, or take automated desktop screenshots.
-              To clock in and record your daily hours, please launch or download the <strong>Windows Desktop Application</strong>.
+              To clock in and record your daily hours, please launch or download the <strong>{isMac ? 'macOS Desktop Application' : 'Windows Desktop Application'}</strong>.
             </p>
           </div>
         </div>
@@ -173,7 +173,7 @@ export const WebLandingScreen: React.FC<WebLandingScreenProps> = ({
           {/* Subtle glow / pill */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-5 bg-blue-500/10 text-blue-400 border border-blue-500/25">
             <Monitor size={14} />
-            <span>Windows 10 & 11 • 64-bit</span>
+            <span>{isMac ? 'macOS • Universal (Apple Silicon & Intel)' : 'Windows 10 & 11 • 64-bit'}</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
